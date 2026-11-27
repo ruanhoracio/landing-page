@@ -9,7 +9,7 @@
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter+Tight:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
   <script>
     // a abertura roda a cada carregamento; decidir aqui, antes da primeira pintura, evita o site piscar antes dela
     if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("intro-on");
@@ -29,9 +29,9 @@
     /* ---------- Hero: fita de vídeos ---------- */
     #track{height:900vh}
     .stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:var(--bg)}
-    .hl{position:absolute;left:0;right:0;font-weight:400;font-size:clamp(40px,6.7vw,130px);line-height:1;letter-spacing:-.055em;white-space:nowrap;text-align:center;will-change:transform}
+    .hl{position:absolute;left:0;right:0;font-family:'Instrument Serif',serif;font-weight:400;font-size:calc(clamp(40px,6.7vw,130px) * 1.15);line-height:1;letter-spacing:-.025em;white-space:nowrap;text-align:center;will-change:transform}
     #l1{top:calc(50% - .98em)}
-    #l2{top:calc(50% + .03em)}
+    #l2{top:calc(50% + .03em);font-style:italic}
     #l1 span,#l2 span{display:inline-block}
     #l1 span{margin-right:15vw}
     #l2 span{margin-left:15vw}
@@ -74,6 +74,11 @@
       .top{left:18px;right:18px;top:18px}.bot{left:18px;right:18px;bottom:18px;grid-template-columns:1fr auto}.bot .mid{display:none}
       #hint,#pager{display:none}.bot p{max-width:17em;font-size:11px}
       #menu{right:18px;top:58px}
+      #track{height:720vh}
+      .hl{font-size:calc(12.5vw * 1.15)}
+      #l1{top:calc(50% - 1.55em)}
+      #l2{top:calc(50% + .6em)}
+      #cap{font-size:10px;width:17em}
     }
 
     /* ---------- Seções ---------- */
@@ -149,6 +154,9 @@
       .sec{padding:96px 0}
       .sec-head{grid-template-columns:1fr;gap:14px;margin-bottom:40px}
       .grid{grid-template-columns:repeat(2,1fr)}
+      .tabs{flex-wrap:nowrap;overflow-x:auto;margin:0 -18px 24px;padding:0 18px;scrollbar-width:none}
+      .tabs::-webkit-scrollbar{display:none}
+      .tab{flex:none}
       .grid.wide{grid-template-columns:1fr}
       .svc{grid-template-columns:1fr;gap:8px}
       .stats div{padding-left:12px}
@@ -226,7 +234,7 @@
   <div class="wrap">
     <div class="sec-head">
       <span class="label">(02) Trabalhos</span>
-      <h2 class="h2">Uma seleção do que editei. <s>Passe o mouse para ver, clique para assistir.</s></h2>
+      <h2 class="h2">Uma seleção do que editei. <s id="workHint">Passe o mouse para ver, clique para assistir.</s></h2>
     </div>
     <div class="tabs" id="tabs" role="tablist" aria-label="Categorias"></div>
     <div class="grid" id="grid" role="tabpanel"></div>
@@ -486,6 +494,7 @@
   tabs.addEventListener("click", e => { const t = e.target.closest(".tab"); if (t) showCat(t.dataset.cat); });
   showCat(CATEGORIES[0].key);
 
+  if (!matchMedia("(hover: hover)").matches) document.getElementById("workHint").textContent = "Toque para assistir.";
   if (matchMedia("(hover: hover)").matches) {
     grid.addEventListener("mouseover", e => {
       const v = e.target.closest(".item")?.querySelector("video");
@@ -585,7 +594,9 @@ const at = (s, op, ot) => {
 };
 
 /* ---------- cards: mesma altura, largura pelo formato do vídeo ---------- */
-const CARD_H = 1.32, GAP = .03, NY = 3, GRID_AR = 16 / 9;
+// em tela em pé a câmera aproxima (ver resize) e os cards crescem, para a fita ocupar a tela
+const PORTRAIT = innerWidth / innerHeight < .9;
+const CARD_H = PORTRAIT ? 2.2 : 1.32, GAP = .03, NY = 3, GRID_AR = 16 / 9;
 const vs = `varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`;
 const fs = `uniform sampler2D map;uniform vec2 cover;uniform float aspect,ready,radius;varying vec2 vUv;
 void main(){
@@ -626,8 +637,10 @@ const GZ = 8;
 let W = 1, H = 1, asp = 1, cols = 3, rows = 1, tanH = .3153;
 function resize() {
   W = innerWidth; H = innerHeight; asp = W / H;
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(W, H, false);
-  camera.aspect = asp; camera.fov = asp < 16 / 9 ? Math.atan(.561 / asp) * 360 / Math.PI : FOV; camera.updateProjectionMatrix();
+  renderer.setPixelRatio(Math.min(devicePixelRatio, asp < .9 ? 1.5 : 2)); renderer.setSize(W, H, false);
+  // abaixo de 16:9 a largura vista fica fixa; em tela em pé ela encolhe (zoom) para a fita não ficar minúscula
+  const halfW = asp < .9 ? mix(.3, .561, clamp((asp - .45) / .45)) : .561;
+  camera.aspect = asp; camera.fov = asp < 16 / 9 ? Math.atan(halfW / asp) * 360 / Math.PI : FOV; camera.updateProjectionMatrix();
   tanH = Math.tan(camera.fov * Math.PI / 360);
   // os motions pousam lado a lado na tela larga, um embaixo do outro em tela em pé
   cols = asp < .9 ? 1 : 3; rows = asp < .9 ? 3 : 1;
@@ -714,18 +727,23 @@ function render() {
 /* ---------- hover e clique na grade ---------- */
 const nameEl = $('name'), stage = $('stage');
 let hover = null;
+function hitTest(e) {
+  if (p <= .86) return null;
+  const nx = (e.clientX / W - .5), ny = (.5 - e.clientY / H);
+  let hit = null;
+  for (const c of cards) { const g = c.rect; if (!g) continue; const x = nx * g.vw, y = ny * g.vh; if (Math.abs(x - g.x) < g.w / 2 && Math.abs(y - g.y) < g.h / 2) hit = c; }
+  return hit;
+}
 stage.addEventListener('pointermove', e => {
-  hover = null;
-  if (p > .86) {
-    const nx = (e.clientX / W - .5), ny = (.5 - e.clientY / H);
-    for (const c of cards) { const g = c.rect; if (!g) continue; const x = nx * g.vw, y = ny * g.vh; if (Math.abs(x - g.x) < g.w / 2 && Math.abs(y - g.y) < g.h / 2) hover = c; }
-  }
+  hover = e.pointerType === 'mouse' ? hitTest(e) : null;
   nameEl.style.opacity = hover ? 1 : 0;
   stage.classList.toggle('pick', !!hover);
   if (hover) { nameEl.textContent = hover.title; nameEl.style.transform = `translate(${e.clientX + 14}px,${e.clientY + 16}px)`; }
 });
+// no celular não há passar o mouse: o toque testa o card na hora
 stage.addEventListener('click', e => {
-  if (hover && !e.target.closest('a,button')) openPlayer({file: hover.item.file, wide: hover.item.wide});
+  const hit = hover || hitTest(e);
+  if (hit && !e.target.closest('a,button')) openPlayer({file: hit.item.file, wide: hit.item.wide});
 });
 
 /* ---------- loop ---------- */
