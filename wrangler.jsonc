@@ -3,7 +3,7 @@
 // Cada arquivo precisa ter no máximo 25 MiB (vale para os vídeos em videos/).
 {
   "$schema": "https://unpkg.com/wrangler/config-schema.json",
-  "name": "ruan-horacio",
+  "name": "lp",
   "account_id": "6d29bf69505b9e82161e77ef6418497c",
   "compatibility_date": "2026-11-01",
   // o Worker só atende /videos/* (para entregar vídeo por partes); o resto vem direto dos arquivos
