@@ -1,0 +1,16 @@
+// Site estático servido pela Cloudflare (Workers Static Assets).
+// Publicar: ./deploy.sh (copia só os arquivos do site e roda o wrangler deploy)
+// Cada arquivo precisa ter no máximo 25 MiB (vale para os vídeos em videos/).
+{
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "ruan-horacio",
+  "account_id": "6d29bf69505b9e82161e77ef6418497c",
+  "compatibility_date": "2026-11-01",
+  // o Worker só atende /videos/* (para entregar vídeo por partes); o resto vem direto dos arquivos
+  "main": "src/worker.js",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": ["/videos/*"]
+  }
+}

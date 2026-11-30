@@ -645,6 +645,8 @@ const cards = WORK.map(([title, src, item], i) => {
 const GZ = 8;
 let W = 1, H = 1, asp = 1, cols = 3, rows = 1, tanH = .3153;
 function resize() {
+  // aba em segundo plano pode abrir com tamanho zero: espera o próximo resize em vez de gerar NaN
+  if (!innerWidth || !innerHeight) return;
   W = innerWidth; H = innerHeight; asp = W / H;
   renderer.setPixelRatio(Math.min(devicePixelRatio, asp < .9 ? 1.5 : 2)); renderer.setSize(W, H, false);
   // abaixo de 16:9 a largura vista fica fixa; em tela em pé ela encolhe (zoom) para a fita não ficar minúscula
