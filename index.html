@@ -108,6 +108,10 @@
     .item{position:relative;text-align:left;cursor:pointer}
     .item .thumb{position:relative;aspect-ratio:9/16;border-radius:6px;overflow:hidden;background:#131315;box-shadow:inset 0 0 0 1px rgba(244,241,234,.06)}
     .grid.wide .item .thumb{aspect-ratio:16/9}
+    /* categoria mista: o horizontal ocupa 3 colunas; em 16:9 fica quase da altura de um vertical */
+    .grid:not(.wide){grid-auto-flow:dense}
+    .grid:not(.wide) .item.w{grid-column:span 3}
+    .grid:not(.wide) .item.w .thumb{aspect-ratio:16/9}
     .item img,.item video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
     .item video{opacity:0;transition:opacity .35s}
     .item video.playing{opacity:1}
@@ -158,6 +162,7 @@
       .tabs::-webkit-scrollbar{display:none}
       .tab{flex:none}
       .grid.wide{grid-template-columns:1fr}
+      .grid:not(.wide) .item.w{grid-column:span 2}
       .svc{grid-template-columns:1fr;gap:8px}
       .stats div{padding-left:12px}
     }
@@ -344,8 +349,12 @@
     const CATEGORIES = [
       {
         key: "motion", label: "Motion",
-        title: "Motion", text: "Motion design de produto, embalagem e campanha sazonal.",
+        title: "Motion", text: "Motion design de produto, marca, esporte e campanha sazonal.",
         items: [
+          { file: "motion-nubank", title: "Nubank · Black", client: "Projeto autoral" },
+          { file: "motion-brasileirao", title: "Brasileirão · Flamengo x Palmeiras", client: "Projeto autoral", wide: true },
+          { file: "motion-zara", title: "Zara · Black Friday", client: "Projeto autoral" },
+          { file: "motion-keeta", title: "Keeta", client: "Projeto autoral" },
           { file: "motion-cocacola", title: "Coca-Cola · Natal", client: "Projeto autoral", wide: true },
           { file: "motion-caixa", title: "Caixa · Cartão Black", client: "Projeto autoral", wide: true },
           { file: "motion-eskimo", title: "Eskimó · Melancia", client: "Projeto autoral", wide: true }
@@ -456,8 +465,8 @@
 
   // Os vídeos que giram na fita do topo, na ordem em que aparecem.
   // Os horizontais (wide) são os que pousam na grade no fim.
-  const RIBBON = ["motion-cocacola", "marca-luciano-foxeye", "cafe-punch-opening", "motion-caixa",
-                  "marca-fluair-suspense", "cafe-jetty-line", "motion-eskimo", "marca-dani-blindagem", "marca-citycomex-carga"];
+  const RIBBON = ["motion-nubank", "motion-cocacola", "motion-zara", "motion-brasileirao", "motion-keeta",
+                  "motion-caixa", "marca-luciano-foxeye", "motion-eskimo", "cafe-punch-opening", "marca-dani-blindagem"];
 
   const SERVICES = [
     ["Reels & Shorts", "Vídeos curtos para Instagram, TikTok e YouTube, para criadores, infoprodutos e marcas."],
@@ -486,7 +495,7 @@
     tabs.querySelectorAll(".tab").forEach(t => t.setAttribute("aria-selected", t.dataset.cat === key));
     grid.classList.toggle("wide", c.items.every(v => v.wide));
     grid.innerHTML = c.items.map(v => `
-      <button class="item" ${v.yt ? `data-video="${v.yt}"` : `data-file="${v.file}"`}${v.wide ? " data-wide" : ""} aria-label="Assistir ${label(v)}">
+      <button class="item${v.wide ? " w" : ""}" ${v.yt ? `data-video="${v.yt}"` : `data-file="${v.file}"`}${v.wide ? " data-wide" : ""} aria-label="Assistir ${label(v)}">
         <div class="thumb"><img src="${poster(v)}" alt="" loading="lazy">${v.file ? `<video muted loop playsinline preload="none" data-preview="videos/${v.file}.mp4"></video>` : ""}</div>
         <div class="cap"><span>${v.title}</span><small>${v.client || ""}</small></div>
       </button>`).join("");
@@ -643,13 +652,13 @@ function resize() {
   camera.aspect = asp; camera.fov = asp < 16 / 9 ? Math.atan(halfW / asp) * 360 / Math.PI : FOV; camera.updateProjectionMatrix();
   tanH = Math.tan(camera.fov * Math.PI / 360);
   // os motions pousam lado a lado na tela larga, um embaixo do outro em tela em pé
-  cols = asp < .9 ? 1 : 3; rows = asp < .9 ? 3 : 1;
+  cols = asp < .9 ? 1 : gridCount === 4 ? 2 : Math.min(gridCount, 3); rows = Math.ceil(gridCount / cols);
 }
 addEventListener('resize', resize); resize(); buildPath();
 function grid(i) {
   const vh = 2 * GZ * tanH, vw = vh * asp, gw = vw * (cols === 3 ? .9 : .88), gap = gw * .017;
   let cw = (gw - gap * (cols - 1)) / cols, ch = cw / GRID_AR;
-  const maxH = vh * (rows === 1 ? .62 : .28);
+  const maxH = vh * (rows === 1 ? .62 : cols === 1 ? .2 : .36);
   if (ch > maxH) { ch = maxH; cw = ch * GRID_AR; }
   const rw = cw * cols + gap * (cols - 1), gh = ch * rows + gap * 1.6 * (rows - 1);
   const c = i % cols, r = Math.floor(i / cols);
